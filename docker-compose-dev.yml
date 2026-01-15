@@ -1,0 +1,33 @@
+services:
+
+
+  localstack:
+    image: localstack/localstack:3.7
+    container_name: ${LOCALSTACK_DOCKER_NAME:-localstack}
+    profiles:
+      - sqs
+    ports:
+      - '4566:4566'
+      - '4510-4559:4510-4559'
+    environment:
+      DEBUG: ${DEBUG:-1}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+      PERSISTENCE: ${PERSISTENCE:-1}
+      DOCKER_HOST: 'unix:///var/run/docker.sock'
+      LS_LOG: ${LS_LOG:-info}
+      LS_SNS_ENABLE_FIFO: '1'
+    volumes:
+      - './localstack/volume:/var/lib/localstack'
+      - '/var/run/docker.sock:/var/run/docker.sock'
+      - './localstack/init:/etc/localstack/init/ready.d'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'bash',
+          '-c',
+          'awslocal sqs list-queues >/dev/null 2>&1 || exit 1',
+        ]
+      interval: 15s
+      timeout: 2s
+      retries: 20

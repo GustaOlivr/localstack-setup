@@ -1,0 +1,24 @@
+{
+  "queues": [
+    {
+      "name": "test-queue",
+      "attributes": {
+        "VisibilityTimeout": "30",
+        "MessageRetentionPeriod": "1209600"
+      }
+    },
+    {
+      "name": "test-queue-dlq",
+      "attributes": {
+        "MessageRetentionPeriod": "1209600"
+      }
+    },
+    {
+      "name": "orders-queue.fifo",
+      "attributes": {
+        "FifoQueue": "true",
+        "ContentBasedDeduplication": "true"
+      }
+    }
+  ]
+}
