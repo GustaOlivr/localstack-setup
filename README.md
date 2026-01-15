@@ -1,47 +1,51 @@
 # LocalStack - SQS & SNS (Dev Environment)
 
-Este guia explica como subir o **LocalStack** via Docker Compose, configurar filas **SQS**, tópicos **SNS** e como integrar no backend durante o desenvolvimento.
-
-O objetivo é fornecer um ambiente local simples, reprodutível e idempotente para que qualquer dev possa criar/consumir filas e tópicos sem depender da AWS.
+**Read this in:** [English](README.md) · [Português (BR)](README.pt-BR.md)
 
 ---
 
-## 📦 Requisitos
+This guide explains how to set up **LocalStack** via Docker Compose, configure **SQS** queues, **SNS** topics, and how to integrate them into your backend during development.
 
-- [Docker](https://docs.docker.com/get-docker/) e [Docker Compose](https://docs.docker.com/compose/) instalados  
-- [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) (opcional)  
-- [LocalStack CLI](https://docs.localstack.cloud/getting-started/installation/#localstack-cli) (opcional)  
-- `make` (opcional, para usar os atalhos do `Makefile`)
+The goal is to provide a simple, reproducible, and idempotent local environment so any developer can create/consume queues and topics without depending on AWS.
+
+---
+
+## 📦 Requirements
+
+- [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/) installed  
+- [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) (optional)  
+- [LocalStack CLI](https://docs.localstack.cloud/getting-started/installation/#localstack-cli) (optional)  
+- `make` (optional, to use `Makefile` shortcuts)
 
 ---
 
 ## ⚙️ Setup
 
-1. **Copie o arquivo `.env` de exemplo**:
+1. **Copy the example `.env` file**:
 
    ```bash
    cp .env-example .env
    ```
 
-2. **Suba o LocalStack**:
+2. **Start LocalStack**:
 
    ```bash
    make up-localstack
    ```
 
-   ou manualmente:
+   or manually:
 
    ```bash
    docker compose -f docker-compose-dev.yml --profile sqs up -d
    ```
 
-3. **Verifique os serviços**:
+3. **Verify services**:
 
    ```bash
    make ps-localstack
    ```
 
-   ou:
+   or:
 
    ```bash
    docker compose -f docker-compose-dev.yml ps
@@ -49,66 +53,66 @@ O objetivo é fornecer um ambiente local simples, reprodutível e idempotente pa
 
 ---
 
-## 🪣 Criando Filas SQS
+## 🪣 Creating SQS Queues
 
-### Criar uma fila simples
+### Create a simple queue
 ```bash
 docker exec -it localstack awslocal sqs create-queue --queue-name test-queue
 ```
 
-### Criar fila FIFO
+### Create FIFO queue
 ```bash
 docker exec -it localstack awslocal sqs create-queue --queue-name orders-queue.fifo --attributes FifoQueue=true,ContentBasedDeduplication=true
 ```
 
-### Listar filas
+### List queues
 ```bash
 docker exec -it localstack awslocal sqs list-queues
 ```
 
-### Enviar mensagem
+### Send message
 ```bash
-docker exec -it localstack awslocal sqs send-message   --queue-url http://localhost:4566/000000000000/test-queue   --message-body '{"orderId": 123, "status": "pending"}'
+docker exec -it localstack awslocal sqs send-message --queue-url http://localhost:4566/000000000000/test-queue --message-body '{"orderId": 123, "status": "pending"}'
 ```
 
-### Consumir mensagens
+### Consume messages
 ```bash
-docker exec -it localstack awslocal sqs receive-message   --queue-url http://localhost:4566/000000000000/test-queue
+docker exec -it localstack awslocal sqs receive-message --queue-url http://localhost:4566/000000000000/test-queue
 ```
 
 ---
 
-## 📢 Criando Tópicos SNS
+## 📢 Creating SNS Topics
 
-### Criar tópico
+### Create topic
 ```bash
 docker exec -it localstack awslocal sns create-topic --name events-topic
 ```
 
-### Listar tópicos
+### List topics
 ```bash
 docker exec -it localstack awslocal sns list-topics
 ```
 
-### Assinar uma fila ao tópico
+### Subscribe a queue to a topic
 ```bash
-docker exec -it localstack awslocal sns subscribe   --topic-arn arn:aws:sns:us-east-1:000000000000:events-topic   --protocol sqs   --notification-endpoint arn:aws:sqs:us-east-1:000000000000:test-queue
+docker exec -it localstack awslocal sns subscribe --topic-arn arn:aws:sns:us-east-1:000000000000:events-topic --protocol sqs --notification-endpoint arn:aws:sqs:us-east-1:000000000000:test-queue
 ```
 
-### Publicar mensagem no tópico
+### Publish message to topic
 ```bash
-docker exec -it localstack awslocal sns publish   --topic-arn arn:aws:sns:us-east-1:000000000000:events-topic   --message '{"event": "user.created", "id": 42}'
+docker exec -it localstack awslocal sns publish --topic-arn arn:aws:sns:us-east-1:000000000000:events-topic --message '{"event": "user.created", "id": 42}'
 ```
 
 ---
 
-## 🔄 Bootstrap automático
+## 🔄 Automatic Bootstrap
 
-No diretório [`localstack/init`](./localstack/init) existem scripts e arquivos JSON (`queues.json`, `topics.json`, `subscriptions.json`) que são lidos pelo LocalStack **sempre que o container sobe**.
+In the [`localstack/init`](./localstack/init) directory, there are scripts and JSON files (`queues.json`, `topics.json`, `subscriptions.json`) that are read by LocalStack **every time the container starts**.
 
-Isso garante que filas/tópicos sejam criados de forma idempotente para todos os devs.
+This ensures that queues/topics are created idempotently for all developers.
 
-### Exemplo `queues.json`
+### Example `queues.json`
 ```json
 {
   "queues": [
@@ -136,7 +140,7 @@ Isso garante que filas/tópicos sejam criados de forma idempotente para todos os
 }
 ```
 
-### Exemplo `topics.json`
+### Example `topics.json`
 ```json
 {
   "topics": [
@@ -147,7 +151,7 @@ Isso garante que filas/tópicos sejam criados de forma idempotente para todos os
 }
 ```
 
-### Exemplo `subscriptions.json`
+### Example `subscriptions.json`
 ```json
 {
   "subscriptions": [
@@ -160,7 +164,7 @@ Isso garante que filas/tópicos sejam criados de forma idempotente para todos os
 }
 ```
 
-Basta editar os arquivos e reiniciar o LocalStack:
+Just edit the files and restart LocalStack:
 
 ```bash
 make down-localstack && make up-localstack
@@ -168,9 +172,9 @@ make down-localstack && make up-localstack
 
 ---
 
-## 🖥️ Integração com o Backend
+## 🖥️ Backend Integration
 
-Configure o backend para usar as credenciais fake do LocalStack:
+Configure your backend to use LocalStack's fake credentials:
 
 ```env
 # LocalStack
@@ -179,18 +183,18 @@ AWS_ACCESS_KEY_ID=test
 AWS_SECRET_ACCESS_KEY=test
 AWS_ENDPOINT=http://host.docker.internal:4566/
 
-# Filas SQS - LocalStack
+# SQS Queues - LocalStack
 TEST_QUEUE_URL=http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/test-queue
 TEST_QUEUE_DLQ_URL=http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/test-queue-dlq
 ORDERS_QUEUE_URL=http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/orders-queue.fifo
 
-# Tópico SNS - LocalStack
+# SNS Topic - LocalStack
 EVENTS_TOPIC_ARN=arn:aws:sns:us-east-1:000000000000:events-topic
 ```
 
-**Nota:** Use `http://host.docker.internal:4566/` no `AWS_ENDPOINT` se o código rodar dentro de um container Docker. Use `http://localhost:4566` se rodar diretamente na máquina.
+**Note:** Use `http://host.docker.internal:4566/` in `AWS_ENDPOINT` if your code runs inside a Docker container. Use `http://localhost:4566` if running directly on your machine.
 
-### Exemplo Node.js - SQS (AWS SDK v3)
+### Node.js Example - SQS (AWS SDK v3)
 ```ts
 import { SQSClient, SendMessageCommand } from "@aws-sdk/client-sqs";
 
@@ -209,7 +213,7 @@ await sqs.send(new SendMessageCommand({
 }));
 ```
 
-### Exemplo Node.js - SNS (AWS SDK v3)
+### Node.js Example - SNS (AWS SDK v3)
 ```ts
 import { SNSClient, PublishCommand } from "@aws-sdk/client-sns";
 
@@ -230,44 +234,43 @@ await sns.send(new PublishCommand({
 
 ---
 
-## 🛠️ Atalhos (`Makefile`)
+## 🛠️ Shortcuts (`Makefile`)
 
-### Localstack - Gerenciamento
-- `make up-localstack` → Subir o LocalStack
-- `make down-localstack` → Parar o LocalStack
-- `make logs-localstack` → Ver logs em tempo real
-- `make ps-localstack` → Ver status dos containers
-- `make purge-localstack && make up-localstack` → Resetar tudo (limpa dados)
+### Localstack - Management
+- `make up-localstack` → Start LocalStack
+- `make down-localstack` → Stop LocalStack
+- `make logs-localstack` → View real-time logs
+- `make ps-localstack` → View container status
+- `make purge-localstack && make up-localstack` → Reset everything (clears data)
 
-### Localstack - Consulta
-- `make queues-localstack` → Listar todas as filas
-- `make topics-localstack` → Listar todos os tópicos
-
-
----
-
-## 📝 Notas Importantes
-
-- ⚠️ **Produção**: Comente as URLs do LocalStack no `.env` quando for usar SQS real da AWS
-- 💾 **Persistência**: Os dados são salvos em `localstack/volume/` (gitignored)
-- 🔄 **Bootstrap**: Recursos são criados automaticamente a cada inicialização
-- 🐳 **Docker**: Requer acesso ao socket do Docker (`/var/run/docker.sock`)
+### Localstack - Query
+- `make queues-localstack` → List all queues
+- `make topics-localstack` → List all topics
 
 ---
 
-## 📚 Referências
+## 📝 Important Notes
+
+- ⚠️ **Production**: Comment out LocalStack URLs in `.env` when using real AWS SQS
+- 💾 **Persistence**: Data is saved in `localstack/volume/` (gitignored)
+- 🔄 **Bootstrap**: Resources are created automatically on each startup
+- 🐳 **Docker**: Requires access to Docker socket (`/var/run/docker.sock`)
+
+---
+
+## 📚 References
 
 - 📘 [LocalStack Docs](https://docs.localstack.cloud/)  
 - 📘 [AWS CLI - SQS](https://docs.aws.amazon.com/cli/latest/reference/sqs/index.html)  
 - 📘 [AWS CLI - SNS](https://docs.aws.amazon.com/cli/latest/reference/sns/index.html)  
 - 📘 [AWS SDK v3 (Node.js)](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/)  
-- 📘 [Exemplos LocalStack + AWS SDK](https://docs.localstack.cloud/user-guide/integrations/sdks/)  
+- 📘 [LocalStack + AWS SDK Examples](https://docs.localstack.cloud/user-guide/integrations/sdks/)  
 
 ---
 
-## ✅ Resumo
+## ✅ Summary
 
-- Suba o LocalStack com `make up-localstack`  
-- Configure filas/tópicos via JSON ou `awslocal`  
-- Consuma no backend com `AWS_ENDPOINT=http://localhost:4566`  
-- Todos os devs têm ambiente padronizado, mas flexível para criar suas próprias filas.
+- Start LocalStack with `make up-localstack`  
+- Configure queues/topics via JSON or `awslocal`  
+- Consume in backend with `AWS_ENDPOINT=http://localhost:4566`  
+- All developers have a standardized environment, but flexible to create their own queues.
